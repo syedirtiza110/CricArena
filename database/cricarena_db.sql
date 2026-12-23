@@ -1,0 +1,53 @@
+CREATE DATABASE IF NOT EXISTS cricarena_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE cricarena_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS auth_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS teams (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    team_name VARCHAR(100) NOT NULL UNIQUE,
+    captain_name VARCHAR(100) NOT NULL,
+    country VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS matches (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    team_a_id INT NOT NULL,
+    team_b_id INT NOT NULL,
+    match_date DATE NOT NULL,
+    match_time VARCHAR(30) NOT NULL,
+    score_a INT NOT NULL DEFAULT 0,
+    score_b INT NOT NULL DEFAULT 0,
+    winner VARCHAR(100) NOT NULL DEFAULT 'Pending',
+    status ENUM('Scheduled','Completed') NOT NULL DEFAULT 'Scheduled',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (team_a_id) REFERENCES teams(id) ON DELETE RESTRICT,
+    FOREIGN KEY (team_b_id) REFERENCES teams(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS result_undo (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    match_id INT NOT NULL,
+    old_score_a INT NOT NULL,
+    old_score_b INT NOT NULL,
+    old_winner VARCHAR(100) NOT NULL,
+    old_status VARCHAR(20) NOT NULL,
+    saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
